@@ -16,6 +16,74 @@ To write a PYTHON program for socket for HTTP for web page upload and download
 6.Stop the program
 <BR>
 ## Program 
+
+```python
+server.py
+
+
+import socket
+
+s = socket.socket()
+s.bind(("localhost", 1234))
+
+s.listen(1)
+print("Server is waiting for client...")
+
+conn, addr = s.accept()
+print("Client connected:", addr)
+
+request = conn.recv(1024).decode()
+print("Request:", request)
+
+with open("index.html", "rb") as f:
+    webpage = f.read()
+
+response = (
+    b"HTTP/1.1 200 OK\r\n"
+    b"Content-Type: text/html\r\n"
+    b"Content-Length: " + str(len(webpage)).encode() +
+    b"\r\nConnection: close\r\n\r\n" + webpage
+)
+
+conn.sendall(response)
+
+print("Webpage sent successfully!")
+conn.close()
+s.close()
+
+client.py
+
+import socket
+s = socket.socket()
+s.connect(("localhost", 1234))
+request = "GET / HTTP/1.1\r\nHost: localhost\r\n\r\n"
+s.sendall(request.encode())
+data = b""
+while True:
+    part = s.recv(4096)
+    if not part:
+        break
+    data += part
+# Remove HTTP headers
+webpage = data.split(b"\r\n\r\n", 1)[1]
+with open("index.html", "wb") as f:
+    f.write(webpage)
+print("Webpage downloaded successfully!")
+print("Saved as index.html")
+s.close()
+```
+
+
+
 ## OUTPUT
+
+<img width="1605" height="423" alt="Screenshot 2026-11-28 132149" src="https://github.com/user-attachments/assets/a470cb66-54c4-4495-9ae3-c005df17fca3" />
+
+
+index.html
+<img width="1602" height="977" alt="Screenshot 2026-11-28 131621" src="https://github.com/user-attachments/assets/36c3b0e5-2a21-4c18-9194-8c8057c87a97" />
+
+
+
 ## Result
 Thus the socket for HTTP for web page upload and download created and Executed
